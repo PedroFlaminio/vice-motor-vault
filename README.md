@@ -32,7 +32,7 @@ Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODK
 ## Vehicles and lists
 
 - **All Vehicles**, at the bottom of the menu, shows a searchable list. Categories show illustrated cards with a neon-purple focus outline. The first available category opens by default.
-- **Recents** keeps the last 16 distinct vehicles or variants you spawned. Spawning one again moves it to the top.
+- **Recents** keeps the last 12 distinct vehicles or variants you spawned. Spawning one again moves it to the top.
 - **Favorites** and **Recents** appear only when they have entries. Both lists are stored alongside the language preference in `vehicle-lists.txt` in the installed mod directory.
 - **Police** includes factory police variants. [Preset reference](https://kerosene.gg/research/vehicles/models-and-variants/)
 - **Special Vehicles** includes ten Standout variants. The mod queries the game for their presets and can apply identified liveries and parts separately. The status line reports when the game confirms only part of the appearance. [Vehicle configuration catalog](https://six.mics.dev/vehicle-mods) · [Customization API reference](https://raw.githubusercontent.com/letilav0/VISE/main/docs/re-deep/vehicle-paints-cosmetics-1.0.2.1.md)

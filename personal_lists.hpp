@@ -31,7 +31,7 @@ struct ListasPessoais {
 
 class HistoricoVeiculos {
 public:
-    static constexpr size_t limiteRecentes = 16;
+    static constexpr size_t limiteRecentes = 12;
 
     void abrir(std::filesystem::path arquivo) {
         const std::lock_guard trava(mutex_);
