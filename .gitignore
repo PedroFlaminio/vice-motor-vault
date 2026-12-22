@@ -1,0 +1,15 @@
+/build/
+/out/
+/.vs/
+/CMakeUserPresets.json
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.log
+*.log.*
+*.zip
+veiculos-listas.txt
+veiculos-listas.txt.*.tmp
