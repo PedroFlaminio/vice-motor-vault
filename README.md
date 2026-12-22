@@ -1,10 +1,12 @@
 # Vice Motor Vault
 
-portwatch-verify-eoyzti8ygqyb
-
 <img src="assets/ui-logo.png" width="96" alt="Vice Motor Vault emblem">
 
 Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODKA. Browse the catalog, spawn vehicles in front of your character, and keep a shortlist of favorites.
+
+## [Download the mod](https://github.com/PedroFlaminio/vice-motor-vault/releases/latest)
+
+Take the `vice-motor-vault-*.zip` file. The green **Code** button only gives the source code, which does not install.
 
 ## Screenshots
 
@@ -14,10 +16,15 @@ Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODK
 | **Boats** | **Planes** |
 | ![Boat gallery with the Speeder 700 GT in focus](docs/screenshots/boats.png) | ![Aircraft gallery with the Dodo card in focus](docs/screenshots/planes.png) |
 
+## Requirements
+
+- GTA VI, game build `1794606036` (1.0.2.1), running through **VODKA**.
+- The **[ModSDK 1.7.1 runtime](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1)**, which loads the mod. Take `modsdk-1.7.1-runtime.zip`, not the SDK. You only install it once.
+
 ## Install
 
 1. Close the game. In the VODKA launcher, open **Mods → Open folder**.
-2. Extract the [ModSDK 1.7.1 runtime](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1) there. Keep the `modsdk.dll` file beside the `modsdk` folder.
+2. Extract the ModSDK 1.7.1 runtime there. Keep the `modsdk.dll` file beside the `modsdk` folder.
 3. Extract the release's `vice_motor_vault` folder into `modsdk\mods\`. The final DLL path is `mods\modsdk\mods\vice_motor_vault\vice_motor_vault.dll`.
 4. Open **Vice Motor Vault** with **Home**. To disable the ModSDK Quick Menu keyboard shortcut, set **Mods → Quick menu → Open with keyboard** to **Off**, or set `open_key = "Off"` in `mods\modsdk\settings.toml` with the game closed.
 
@@ -40,6 +47,14 @@ Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODK
 Vehicles spawn about 5.8 meters in front of your character. For boats and personal watercraft, face nearby water. Vehicles with tanks spawn with a full tank, and the mod removes supported trackers when you enter a vehicle it spawned.
 
 The panel opens in the center and keeps the gameplay camera in place during free roam. Drag the title to move the panel.
+
+## Known issues
+
+- Other game builds are not supported.
+- Boats and personal watercraft need nearby water in front of you.
+- Some Special Vehicles may appear with only part of their custom look. The status line tells you when this happens.
+- **Home** can also open the ModSDK Quick Menu. Step 4 of [Install](#install) shows how to turn that shortcut off.
+- Versions before 2.9.0 used a folder named `veiculos_vodka`. Delete it when updating, or both versions will load. To keep your favorites, first copy its `veiculos-listas.txt` into the `vice_motor_vault` folder and rename it to `vehicle-lists.txt`.
 
 ## Build from source
 
