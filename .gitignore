@@ -11,5 +11,5 @@
 *.log
 *.log.*
 *.zip
-veiculos-listas.txt
-veiculos-listas.txt.*.tmp
+vehicle-lists.txt
+vehicle-lists.txt.*.tmp

@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 #include <windows.h>
-#include "idioma.hpp"
+#include "language.hpp"
 
 struct IdentidadeVeiculo {
     std::string codigo;
@@ -39,7 +39,7 @@ public:
         listas_ = {};
         std::ifstream entrada(arquivo_);
         std::string linha;
-        if (!std::getline(entrada, linha) || linha != "veiculos-listas 1") return;
+        if (!std::getline(entrada, linha) || (linha != "vehicle-lists 1" && linha != "veiculos-listas 1")) return;
 
         while (std::getline(entrada, linha)) {
             if (linha == "L\tpt-BR") {
@@ -93,7 +93,7 @@ private:
         auto temporario = arquivo_;
         temporario += L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
         std::ofstream saida(temporario, std::ios::trunc);
-        saida << "veiculos-listas 1\n" << std::hex;
+        saida << "vehicle-lists 1\n" << std::hex;
         if (listas_.idioma == Idioma::Portugues) saida << "L\tpt-BR\n";
         for (const auto& id : listas_.recentes) saida << "R\t" << id.codigo << '\t' << id.preset << '\n';
         for (const auto& id : listas_.favoritos) saida << "F\t" << id.codigo << '\t' << id.preset << '\n';

@@ -11,8 +11,8 @@
 
 #include "imgui.h"
 #include "modsdk/log.hpp"
-#include "catalogo.hpp"
-#include "retratos_individuais.hpp"
+#include "catalog.hpp"
+#include "individual_portraits.hpp"
 
 constexpr std::array<RetratoDoModelo, 20> retratosDoModelo{{
     {"akane", Compactos}, {"blista2", Compactos}, {"feroci", Compactos}, {"raiden", Compactos},
@@ -165,11 +165,11 @@ private:
         UINT tamanho{192};
     };
     static constexpr std::array<Folha, 5> folhas_{{
-        {L"cards-terrestres.png", Todas, 0, 4, 3},
-        {L"cards-especiais.png", Todas, 12, 4, 3},
-        {L"cards-compactos.png", Compactos, 24, 2, 2},
-        {L"cards-cupes-a.png", Coupes, 28, 4, 2},
-        {L"cards-cupes-b.png", Coupes, 36, 4, 2},
+        {L"cards-land.png", Todas, 0, 4, 3},
+        {L"cards-special.png", Todas, 12, 4, 3},
+        {L"cards-compacts.png", Compactos, 24, 2, 2},
+        {L"cards-coupes-a.png", Coupes, 28, 4, 2},
+        {L"cards-coupes-b.png", Coupes, 36, 4, 2},
     }};
     static constexpr size_t inicioDasFolhasDeVariantes_ = folhas_.size() + folhasIndividuais.size();
     static constexpr size_t inicioDasFolhasInterface_ = inicioDasFolhasDeVariantes_ + std::size(configuracoesVeiculos);

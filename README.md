@@ -2,7 +2,7 @@
 
 portwatch-verify-eoyzti8ygqyb
 
-<img src="ui-logo.png" width="96" alt="Vice Motor Vault emblem">
+<img src="assets/ui-logo.png" width="96" alt="Vice Motor Vault emblem">
 
 Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODKA. Browse the catalog, spawn vehicles in front of your character, and keep a shortlist of favorites.
 
@@ -18,7 +18,7 @@ Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODK
 
 1. Close the game. In the VODKA launcher, open **Mods → Open folder**.
 2. Extract the [ModSDK 1.7.1 runtime](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1) there. Keep the `modsdk.dll` file beside the `modsdk` folder.
-3. Extract the release's `veiculos_vodka` folder into `modsdk\mods\`. The final DLL path is `mods\modsdk\mods\veiculos_vodka\veiculos_vodka.dll`.
+3. Extract the release's `vice_motor_vault` folder into `modsdk\mods\`. The final DLL path is `mods\modsdk\mods\vice_motor_vault\vice_motor_vault.dll`.
 4. Open **Vice Motor Vault** with **Home**. To disable the ModSDK Quick Menu keyboard shortcut, set **Mods → Quick menu → Open with keyboard** to **Off**, or set `open_key = "Off"` in `mods\modsdk\settings.toml` with the game closed.
 
 ## Controls
@@ -33,7 +33,7 @@ Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODK
 
 - **All Vehicles**, at the bottom of the menu, shows a searchable list. Categories show illustrated cards with a neon-purple focus outline. The first available category opens by default.
 - **Recents** keeps the last 16 distinct vehicles or variants you spawned. Spawning one again moves it to the top.
-- **Favorites** and **Recents** appear only when they have entries. Both lists are stored alongside the language preference in `veiculos-listas.txt` in the installed mod directory.
+- **Favorites** and **Recents** appear only when they have entries. Both lists are stored alongside the language preference in `vehicle-lists.txt` in the installed mod directory.
 - **Police** includes factory police variants. [Preset reference](https://kerosene.gg/research/vehicles/models-and-variants/)
 - **Special Vehicles** includes ten Standout variants. The mod queries the game for their presets and can apply identified liveries and parts separately. The status line reports when the game confirms only part of the appearance. [Vehicle configuration catalog](https://six.mics.dev/vehicle-mods) · [Customization API reference](https://raw.githubusercontent.com/letilav0/VISE/main/docs/re-deep/vehicle-paints-cosmetics-1.0.2.1.md)
 
@@ -51,12 +51,12 @@ cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PRE
 cmake --build build
 ```
 
-Install the folder at `build\out\mods\veiculos_vodka\`. This project targets game build `1794606036` (1.0.2.1).
+Install the folder at `build\out\mods\vice_motor_vault\`. This project targets game build `1794606036` (1.0.2.1).
 
 ## Card artwork
 
-The cards use generated studio illustrations and work offline. The `cards-*.png` and `individual-*.png` files contain tiled artwork. The `policia-*.png` and `especial-*.png` files are individual portraits. The `prompts-imagens-*.md` files document the image prompts. Vehicle classes and codes were checked against the [GTA VI data dumps](https://github.com/DurtyFree/gta-vi-data-dumps).
+The cards use generated studio illustrations and work offline. The `assets/cards-*.png` and `assets/individual-*.png` files contain tiled artwork. The `assets/police-*.png` and `assets/special-*.png` files are individual portraits. The `image-prompts-*.md` files document the image prompts. Vehicle classes and codes were checked against the [GTA VI data dumps](https://github.com/DurtyFree/gta-vi-data-dumps).
 
-The logo and button icons are generated PNGs with transparency. They are bundled in the `ui-*.png` files.
+The logo and button icons are generated PNGs with transparency. They are bundled in the `assets/ui-*.png` files.
 
-PlayStation legend glyphs are authored as `ui-ps-*.svg` files. The game loads their transparent PNG exports through the same image loader as the menu artwork.
+PlayStation legend glyphs are authored as `assets/ui-ps-*.svg` files. The game loads their transparent PNG exports through the same image loader as the menu artwork.

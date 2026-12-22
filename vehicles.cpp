@@ -16,14 +16,14 @@
 #include "modsdk/game/vehicle.hpp"
 #include "modsdk/log.hpp"
 
-#include "catalogo.hpp"
-#include "aparencia.hpp"
-#include "controle.hpp"
-#include "area_render.hpp"
-#include "fontes.hpp"
-#include "imagens.hpp"
-#include "listas_pessoais.hpp"
-#include "icones.hpp"
+#include "catalog.hpp"
+#include "appearance.hpp"
+#include "controller.hpp"
+#include "render_area.hpp"
+#include "fonts.hpp"
+#include "images.hpp"
+#include "personal_lists.hpp"
+#include "icons.hpp"
 
 namespace {
 
@@ -609,7 +609,7 @@ void desenharPainel(Controle pad, bool primeiroQuadro, ImVec2 escala) {
 
     constexpr auto janela = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                             ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings;
-    const bool visivel = ImGui::Begin("###vodka_veiculos", nullptr, janela);
+    const bool visivel = ImGui::Begin("###vice_motor_vault", nullptr, janela);
     listas[totalListas++] = ImGui::GetWindowDrawList();
     if (visivel) {
         if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || nav.retorno) aberto = false;
@@ -669,8 +669,12 @@ void desenharPainel(Controle pad, bool primeiroQuadro, ImVec2 escala) {
         const bool logo = imagens.desenharInterface(*desenhoTitulo, ArteInterface::Logo,
             {titulo.x - 3, titulo.y - 2}, {titulo.x - 3 + ladoLogo, titulo.y - 2 + ladoLogo});
         desenhoTitulo->PushClipRect(titulo, {titulo.x + (std::max)(1.0f, faixa), titulo.y + alturaTitulo}, true);
-        desenhoTitulo->AddText({titulo.x + (logo ? ladoLogo + 2 : 0), titulo.y},
+        const float inicioTexto = titulo.x + (logo ? ladoLogo + 2 : 0);
+        desenhoTitulo->AddText({inicioTexto, titulo.y},
             ImGui::GetColorU32(cor(texto)), "Vice Motor Vault");
+        desenhoTitulo->AddText(fonteNormal, fonte,
+            {inicioTexto + ImGui::CalcTextSize("Vice Motor Vault").x + 8, titulo.y + (alturaTitulo - fonte) * 0.65f},
+            ImGui::GetColorU32(ImGuiCol_TextDisabled), "v" VICE_MOTOR_VAULT_VERSION);
         desenhoTitulo->PopClipRect();
         ImGui::PopFont();
         ImGui::InvisibleButton("##arrastar", {(std::max)(1.0f, faixa), alturaTitulo});
@@ -960,7 +964,7 @@ MODSDK_EXPORT int modsdk_mod_load(const modsdk_api* api, modsdk_mod* self) {
     if (api->mod_dir) {
         if (const char* diretorio = api->mod_dir(self)) {
             pastaMod = std::filesystem::u8path(diretorio);
-            historico.abrir(pastaMod / "veiculos-listas.txt");
+            historico.abrir(pastaMod / "vehicle-lists.txt");
             logOverlay = pastaMod.parent_path().parent_path() / "modsdk.log";
         }
     }

@@ -1,6 +1,6 @@
-id = "veiculos_vodka"
+id = "vice_motor_vault"
 name = "Vice Motor Vault"
-version = "2.8.6"
+version = "2.9.0"
 api = 1
-entry = "veiculos_vodka.dll"
+entry = "vice_motor_vault.dll"
 games = ["1794606036"]

@@ -5,8 +5,8 @@
 #include <cmath>
 #include <numbers>
 #include "imgui.h"
-#include "idioma.hpp"
-#include "imagens.hpp"
+#include "language.hpp"
+#include "images.hpp"
 
 namespace icones {
 enum class Tipo { Estrela, Fechar, Direcional };
