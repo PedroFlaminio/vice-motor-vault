@@ -6,7 +6,12 @@ Vice Motor Vault is a vehicle spawner for GTA VI Story Mode running through VODK
 
 ## [Download the mod](https://github.com/PedroFlaminio/vice-motor-vault/releases/latest)
 
-Take the `vice-motor-vault-*.zip` file. The green **Code** button only gives the source code, which does not install.
+| File | For |
+| --- | --- |
+| `vice-motor-vault-*-full.zip` | First install. Includes the ModSDK runtime. |
+| `vice-motor-vault-*.zip` without `full` | Updates, or if you already have the ModSDK runtime. |
+
+The green **Code** button only gives the source code, which does not install.
 
 ## Screenshots
 
@@ -19,13 +24,13 @@ Take the `vice-motor-vault-*.zip` file. The green **Code** button only gives the
 ## Requirements
 
 - GTA VI, game build `1794606036` (1.0.2.1), running through **VODKA**.
-- The **[ModSDK 1.7.1 runtime](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1)**, which loads the mod. Take `modsdk-1.7.1-runtime.zip`, not the SDK. You only install it once.
+- The **[ModSDK 1.7.1 runtime](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1)**, which loads the mod. The `full` zip already includes it.
 
 ## Install
 
 1. Close the game. In the VODKA launcher, open **Mods → Open folder**.
-2. Extract the ModSDK 1.7.1 runtime there. Keep the `modsdk.dll` file beside the `modsdk` folder.
-3. Extract the release's `vice_motor_vault` folder into `modsdk\mods\`. The final DLL path is `mods\modsdk\mods\vice_motor_vault\vice_motor_vault.dll`.
+2. First install: extract everything from the `full` zip there. The `modsdk.dll` file must stay beside the `modsdk` folder.
+3. If you already have the ModSDK runtime, use the smaller zip instead and extract its `vice_motor_vault` folder into `modsdk\mods\`. This keeps your current ModSDK version. Either way, the final DLL path is `mods\modsdk\mods\vice_motor_vault\vice_motor_vault.dll`.
 4. Open **Vice Motor Vault** with **Home**. To disable the ModSDK Quick Menu keyboard shortcut, set **Mods → Quick menu → Open with keyboard** to **Off**, or set `open_key = "Off"` in `mods\modsdk\settings.toml` with the game closed.
 
 ## Controls
