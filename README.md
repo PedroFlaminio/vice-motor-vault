@@ -24,7 +24,7 @@ The green **Code** button only gives the source code, which does not install.
 ## Requirements
 
 - GTA VI, game build `1794606036` (1.0.2.1), running through **VODKA**.
-- The **[ModSDK 1.7.1 runtime](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1)**, which loads the mod. The `full` zip already includes it.
+- The **ModSDK 1.7.1 runtime**, which loads the mod. The `full` zip already includes it.
 
 ## Install
 
@@ -63,7 +63,7 @@ The panel opens in the center and keeps the gameplay camera in place during free
 
 ## Build from source
 
-Use Windows x64, Visual Studio 2022 with the C++ toolset, CMake 3.24 or newer, Python 3, and the [ModSDK 1.7.1 SDK](https://git.gtahub.st/jack/mod-sdk/releases/tag/v1.7.1-alpha.1). Run the following from a Developer PowerShell prompt in the repository root.
+Use Windows x64, Visual Studio 2022 with the C++ toolset, CMake 3.24 or newer, Python 3, and the ModSDK 1.7.1 SDK. Run the following from a Developer PowerShell prompt in the repository root.
 
 ```powershell
 $modSdk = 'C:\path\to\modsdk-1.7.1-sdk'
