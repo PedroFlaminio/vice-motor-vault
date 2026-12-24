@@ -49,3 +49,9 @@ Retrato em estúdio de um supercarro britânico com aerofólio elevado, pintura 
 Retrato em estúdio de um supercarro italiano elétrico amarelo com estampa de leopardo e rodas douradas.
 
 Os quatro retratos seguem o mesmo enquadramento frontal em três quartos, voltado à esquerda, sobre fundo carvão.
+
+## batmobile
+
+Original photorealistic studio portrait of a matte black Italian wedge roadster with dark glass, a roll cage, classic muscle wheels, chunky off-road tires, and green headlamps. Show the entire car in a front three-quarter view facing left, against a charcoal cyclorama with an amber rim light. No logos, lettering, interface elements, or film vehicle design.
+
+The revised card keeps the studio lighting, matte black finish, green headlights, and off-road wheels. A closed hardtop and tinted side windows cover the cockpit with the roll cage inside. A tall black rear wing sits on two mounts behind the roof.

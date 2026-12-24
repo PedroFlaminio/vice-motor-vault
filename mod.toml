@@ -1,6 +1,6 @@
 id = "vice_motor_vault"
 name = "Vice Motor Vault"
-version = "2.9.0"
+version = "2.9.6"
 api = 1
 entry = "vice_motor_vault.dll"
 games = ["1794606036"]

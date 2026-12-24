@@ -48,7 +48,6 @@ constexpr unsigned verde = 0x4ade80;
 constexpr unsigned aviso = 0xfbbf24;
 
 constexpr Mensagem escolha{{"Select a vehicle.", "Selecione um veículo."}, secundario};
-constexpr Mensagem gerando{{"Spawning vehicle…", "Gerando veículo…"}, destaque};
 constexpr Mensagem gerado{{"Vehicle spawned.", "Veículo gerado."}, verde};
 constexpr Mensagem semPersonagem{{"Wait for your character to enter the world.", "Aguarde o personagem entrar no mundo."}, aviso};
 constexpr Mensagem ocupado{{"Clear the space in front of your character.", "Libere espaço à frente do personagem."}, aviso};
@@ -58,6 +57,7 @@ constexpr Mensagem falha{{"Could not spawn the vehicle.", "Não foi possível ge
 constexpr Mensagem falhaModelo{{"The model could not load. Try again.", "O modelo não carregou. Tente novamente."}, aviso};
 constexpr Mensagem falhaPreset{{"Vehicle spawned. The preset could not be applied.", "O veículo foi gerado. A configuração falhou."}, aviso};
 constexpr Mensagem especialAplicado{{"Special vehicle spawned.", "Veículo especial gerado."}, verde};
+constexpr Mensagem batmobileParcial{{"Batmobile built. Check mod.log for unverified parts.", "Batmóvel gerado. Veja as peças sem confirmação no mod.log."}, aviso};
 constexpr Mensagem especialParcial{{"Vehicle spawned. Some special parts were confirmed.", "Veículo gerado. Aparência especial confirmada em parte."}, aviso};
 constexpr Mensagem especialIndisponivel{{"Vehicle spawned. Special appearance could not be confirmed.", "Veículo gerado. O jogo não confirmou a aparência especial."}, aviso};
 
@@ -86,7 +86,9 @@ struct VeiculoPendente {
     Hash modelo;
     bool abastecerAoEntrar;
     bool removerRastreador;
+    bool iniciarMotor;
     ULONGLONG tentarApartirDe{};
+    int verificacoes{};
 };
 
 struct ControleDeConsumo {
@@ -204,7 +206,7 @@ void montarCatalogo() {
             if (codigo != config.codigo) continue;
             constexpr std::string_view sufixo = " policial";
             const std::string_view nome = config.nome;
-            std::string nomeEn;
+            std::string nomeEn = config.nomeIngles ? config.nomeIngles : "";
             if (config.categoria == Policia && nome.ends_with(sufixo)) {
                 nomeEn = codigo == "buffalo" ? "Classic Police Buffalo"
                     : "Police " + std::string(nome.substr(0, nome.size() - sufixo.size()));
@@ -223,14 +225,51 @@ void atualizarMensagem(const Mensagem& estado) {
     mensagem.store(&estado);
 }
 
-void concluir(const Mensagem& estado) {
+// The game thread publishes milestones. The overlay owns input capture and dismissal.
+enum class Fase { Espaco, Modelo, Posicao, Montagem, Rodas, Pintura, Finalizando, Pronto };
+std::atomic<Fase> fase{Fase::Espaco};
+
+constexpr Texto titulosFase[] = {
+    {"Checking space", "Verificando espaço"},
+    {"Loading model", "Carregando modelo"},
+    {"Placing vehicle", "Posicionando veículo"},
+    {"Applying preset", "Aplicando configuração"},
+    {"Fitting parts", "Instalando peças"},
+    {"Applying paint", "Aplicando pintura"},
+    {"Finishing up", "Finalizando"},
+    {"Ready", "Pronto"},
+};
+
+Fase faseDaMontagem(const aparencia::Aplicacao& montagem) {
+    if (!montagem.config->receita) return Fase::Montagem;
+    using Etapa = aparencia::Aplicacao::Etapa;
+    switch (montagem.etapa) {
+    case Etapa::Base:
+    case Etapa::Alternativa: return Fase::Montagem;
+    case Etapa::Kit:
+    case Etapa::Pecas:
+    case Etapa::Conferir: return Fase::Rodas;
+    case Etapa::Cor:
+    case Etapa::Repetir: return Fase::Pintura;
+    default: return Fase::Finalizando;
+    }
+}
+
+void atualizarFaseDoModelo() {
+    fase.store(spawnVeiculo.model_loaded() ? Fase::Posicao : Fase::Modelo);
+}
+
+void concluir(const Mensagem& estado, bool gerou = false) {
     atualizarMensagem(estado);
+    if (gerou) fase.store(Fase::Pronto);
     pedido.store(nullptr);
 }
 
 void solicitar(const Modelo& modelo) {
-    const Modelo* livre = nullptr;
-    pedido.compare_exchange_strong(livre, &modelo);
+    // Only the overlay starts requests. Publish the model after resetting the stage.
+    if (pedido.load()) return;
+    fase.store(Fase::Espaco);
+    pedido.store(&modelo);
 }
 
 void atualizarConsumo() {
@@ -269,12 +308,13 @@ void prepararVeiculoGerado(Vehicle veiculo, const Modelo& modelo) {
         veiculosComCombustivel.push_back({veiculo, modelo.hash, aplicado});
     }
     const bool removerRastreador = vehicle::trackers_available();
-    if (!abastecerAoEntrar && !removerRastreador) return;
+    const bool iniciarMotor = modelo.configuracao && modelo.configuracao->receita;
+    if (!abastecerAoEntrar && !removerRastreador && !iniciarMotor) return;
 
     std::erase_if(veiculosPendentes, [veiculo](const VeiculoPendente& pendente) {
         return pendente.veiculo == veiculo || !entity::exists(pendente.veiculo);
     });
-    veiculosPendentes.push_back({veiculo, modelo.hash, abastecerAoEntrar, removerRastreador});
+    veiculosPendentes.push_back({veiculo, modelo.hash, abastecerAoEntrar, removerRastreador, iniciarMotor});
 }
 
 void prepararVeiculoOcupado() {
@@ -295,14 +335,24 @@ void prepararVeiculoOcupado() {
         vehicle::refuel(ocupadoAgora);
         pendente->abastecerAoEntrar = false;
     }
+    if (pendente->iniciarMotor && vehicle::ped_in(ocupadoAgora, vehicle::kDriver) == personagem) {
+        if (!vehicle::engine_running(ocupadoAgora)) aparencia::prepararPartida(ocupadoAgora);
+        pendente->iniciarMotor = false;
+    }
     if (pendente->removerRastreador) {
         const int removidos = vehicle::remove_trackers();
-        if (removidos < 0) {
+        if (removidos > 0) modsdk::log::info("Trackers removed: {}", removidos);
+        // The tracker inventory may still be loading during the entry animation.
+        const int restantes = vehicle::trackers();
+        ++pendente->verificacoes;
+        if (pendente->verificacoes < 5 && (pendente->verificacoes < 2 || restantes != 0)) {
             pendente->tentarApartirDe = agora + 500;
             return;
         }
-        if (removidos > 0) modsdk::log::info("Rastreadores removidos: {}", removidos);
+        if (restantes != 0) modsdk::log::warn("Tracker check after entry: {}", restantes);
+        pendente->removerRastreador = false;
     }
+    if (pendente->iniciarMotor) return;
     veiculosPendentes.erase(pendente);
 }
 
@@ -343,6 +393,7 @@ void fixarVisao() {
 }
 
 void finalizarVeiculo(Vehicle veiculo, const Modelo& modelo, const Mensagem& estado) {
+    fase.store(Fase::Finalizando);
     prepararVeiculoGerado(veiculo, modelo);
     if (!historico.registrar(modelo.identidade())) modsdk::log::warn("Não foi possível gravar os veículos recentes.");
     if (ultimoVeiculoGerado) {
@@ -351,7 +402,7 @@ void finalizarVeiculo(Vehicle veiculo, const Modelo& modelo, const Mensagem& est
             preservado ? "preservado" : "indisponível");
     }
     ultimoVeiculoGerado = veiculo;
-    concluir(estado);
+    concluir(estado, true);
 }
 
 void tick(void*) {
@@ -372,16 +423,24 @@ void tick(void*) {
             return;
         }
         const auto resultado = aparenciaPendente.avancar();
-        if (resultado == aparencia::Resultado::Aguardando) return;
+        if (resultado == aparencia::Resultado::Aguardando) {
+            fase.store(faseDaMontagem(aparenciaPendente));
+            return;
+        }
+        const bool personalizado = aparenciaPendente.config->receita != nullptr;
         aparenciaPendente = {};
         const Mensagem& estado = resultado == aparencia::Resultado::Aplicada ? especialAplicado
+            : personalizado ? batmobileParcial
             : resultado == aparencia::Resultado::Parcial ? especialParcial : especialIndisponivel;
         finalizarVeiculo(veiculo, *modelo, estado);
         return;
     }
 
     if (spawnVeiculo.active()) {
-        if (spawnVeiculo.step()) return;
+        if (spawnVeiculo.step()) {
+            atualizarFaseDoModelo();
+            return;
+        }
         const Vehicle veiculo = spawnVeiculo.vehicle();
         if (!entity::exists(veiculo)) {
             concluir(spawnVeiculo.model_loaded() ? falha : falhaModelo);
@@ -392,11 +451,13 @@ void tick(void*) {
             entity::set_velocity(veiculo, {});
         }
         if (modelo->categoriaDoMenu() == Especiais && modelo->configuracao) {
+            fase.store(Fase::Montagem);
             aparenciaPendente.iniciar(veiculo, *modelo->configuracao);
             return;
         }
         bool presetAplicado = true;
         if (const auto preset = modelo->preset()) {
+            fase.store(Fase::Montagem);
             vehicle::apply_preset(veiculo, preset);
             presetAplicado = modsdk::native::last_error() == MODSDK_OK;
             if (!presetAplicado) modsdk::log::warn("Falha ao aplicar o preset {:08X} de {}", preset, modelo->nome);
@@ -438,7 +499,7 @@ void tick(void*) {
         concluir(falha);
         return;
     }
-    atualizarMensagem(gerando);
+    atualizarFaseDoModelo();
 }
 
 ImVec4 cor(unsigned rgb) {
@@ -546,7 +607,72 @@ AcaoCard cartaoDoVeiculo(const Modelo& modelo, bool selecionado, bool emFoco, bo
     return clicou && !pedido.load() ? AcaoCard::Gerar : AcaoCard::Nenhuma;
 }
 
-void desenharPainel(Controle pad, bool primeiroQuadro, ImVec2 escala) {
+void desenharCarregamento(const Modelo& modelo, Idioma idioma, ImVec2 escala, ImFont* normal, ImFont* titulo) {
+    // Search results are text-only. Load only the selected portrait sheet when needed.
+    const int retrato = modelo.indiceDoCard();
+    if (retrato >= 0 && !imagens.temImagem(retrato)) imagens.carregar(pastaMod, Recentes, {&retrato, 1});
+    const ImVec2 tela = ImGui::GetIO().DisplaySize;
+    const float u = (std::min)({std::clamp(tela.y * 0.018f, 16.f, 27.f), tela.x / 30.f, tela.y / 9.f});
+    const ImVec2 tamanho{27.f * u, 7.2f * u};
+    ImGui::SetNextWindowPos({tela.x * 0.5f, tela.y * 0.5f}, ImGuiCond_Always, {0.5f, 0.5f});
+    ImGui::SetNextWindowSize(tamanho, ImGuiCond_Always);
+    constexpr auto flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground;
+    const bool visivel = ImGui::Begin("###vmv_loading", nullptr, flags);
+    auto* d = ImGui::GetWindowDrawList();
+    if (visivel) {
+        const auto origem = ImGui::GetWindowPos();
+        const auto p = [&](float x, float y) { return ImVec2{origem.x + x * u, origem.y + y * u}; };
+        const auto tinta = [](unsigned rgb) { return ImGui::ColorConvertFloat4ToU32(cor(rgb)); };
+        const auto atual = fase.load();
+        const auto tempo = static_cast<float>(std::fmod(ImGui::GetTime(), 60.0));
+        const float angulo = tempo * 2.f * std::numbers::pi_v<float>;
+        const ImU32 lilas = tinta(destaque);
+        d->PushClipRect(origem, p(27, 7.2f), false);
+        d->AddRectFilled(origem, p(27, 7.2f), tinta(fundo), u * 0.7f);
+        d->AddRect(p(0.04f, 0.04f), p(26.96f, 7.16f), tinta(borda), u * 0.7f, u * 0.08f);
+        const auto a = p(0.75f, 0.75f), b = p(8.45f, 6.45f);
+        d->AddRectFilled(a, b, tinta(superficie), 7);
+        if (!imagens.desenhar(*d, retrato, a, b)) {
+            imagens.desenharInterface(*d, ArteInterface::Logo, p(2.65f, 1.65f), p(6.55f, 5.55f));
+        }
+
+        ImGui::PushFont(titulo ? titulo : normal, 1.36f * u);
+        const auto& nome = modelo.nomeEm(idioma);
+        const float largura = 16.3f * u;
+        const auto curto = ImGui::CalcTextSize(nome.c_str()).x > largura ? abreviarTitulo(nome, largura) : std::string{};
+        d->AddText(p(9.5f, 1.13f), tinta(texto), curto.empty() ? nome.c_str() : curto.c_str());
+        ImGui::PopFont();
+
+        const auto centro = p(9.95f, 3.73f);
+        d->AddCircle(centro, 0.38f * u, tinta(borda), 32, 0.105f * u);
+        d->PathArcTo(centro, 0.38f * u, angulo, angulo + 4.2f, 24);
+        d->PathStroke(lilas, 0.105f * u);
+        ImGui::PushFont(normal, 0.95f * u);
+        d->AddText(p(10.82f, 3.73f - ImGui::GetTextLineHeight() / (2.f * u)), tinta(secundario),
+            titulosFase[static_cast<size_t>(atual)].em(idioma));
+        ImGui::PopFont();
+
+        // Light one segment per real stage. Only the current segment pulses.
+        const int etapas = modelo.configuracao && modelo.configuracao->receita ? 7 : modelo.preset() ? 5 : 4;
+        int indice = static_cast<int>(atual);
+        if (atual == Fase::Finalizando) indice = etapas - 1;
+        if (atual == Fase::Pronto) indice = etapas;
+        const float passo = 16.5f / etapas;
+        const float pulso = 0.76f + 0.24f * std::sin(angulo);
+        const auto ativa = ImGui::ColorConvertFloat4ToU32({1.f, 0.43f, 0.78f, pulso});
+        for (int i = 0; i < etapas; ++i) {
+            const float x = 9.5f + passo * i;
+            d->AddRectFilled(p(x, 5.39f), p(x + passo - 0.2f, 5.66f),
+                i < indice ? lilas : i == indice ? ativa : tinta(hover), 0.13f * u);
+        }
+        d->PopClipRect();
+    }
+    ImGui::End();
+    if (escala.x != 1 || escala.y != 1) ajustarDesenho(*d, escala);
+}
+
+void desenharPainel(Controle pad, bool primeiroQuadro, ImVec2 escala, const Modelo* carregando) {
     static Classe classe = Especiais;
     static bool categoriaInicialDefinida = false;
     static const Modelo* selecionado = nullptr;
@@ -569,14 +695,19 @@ void desenharPainel(Controle pad, bool primeiroQuadro, ImVec2 escala) {
         if (!historico.alterarIdioma(novo)) modsdk::log::warn("Could not save the display language.");
         idioma = novo;
     };
-    if (nav.escolherIngles) trocarIdioma(Idioma::Ingles);
-    if (nav.escolherPortugues) trocarIdioma(Idioma::Portugues);
 
     const ImVec2 tela = ImGui::GetIO().DisplaySize;
     if (tela.x <= 0 || tela.y <= 0) return;
     imagens.prepararInterface(pastaMod);
     auto* fonteNormal = fonteDoPainel("segoeui.ttf", L"segoeui.ttf");
     auto* fonteTitulo = fonteDoPainel("seguisb.ttf", L"seguisb.ttf");
+    if (carregando) {
+        if (nav.retorno || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) fecharPainel();
+        else desenharCarregamento(*carregando, idioma, escala, fonteNormal, fonteTitulo);
+        return;
+    }
+    if (nav.escolherIngles) trocarIdioma(Idioma::Ingles);
+    if (nav.escolherPortugues) trocarIdioma(Idioma::Portugues);
     const ImVec2 tamanho{
         std::clamp(tela.x * 0.47f, (std::min)(570.0f, tela.x * 0.93f), tela.x * 0.93f),
         std::clamp(tela.y * 0.66f, (std::min)(420.0f, tela.y * 0.90f), tela.y * 0.90f)
@@ -929,7 +1060,20 @@ void desenharPainel(Controle pad, bool primeiroQuadro, ImVec2 escala) {
     if (!aberto) fecharPainel();
 }
 
+// Consume completion on the render thread, before handling a fresh Home press.
+const Modelo* sincronizarPainel() {
+    const Modelo* carregando = pedido.load();
+    if (!carregando && fase.load() == Fase::Pronto) {
+        fase.store(Fase::Espaco);
+        if (painelAberto.load()) fecharPainel();
+        const auto* resultado = mensagem.load();
+        if (resultado == &gerado || resultado == &especialAplicado) atualizarMensagem(escolha);
+    }
+    return carregando;
+}
+
 void desenhar(void*) {
+    const Modelo* carregando = sincronizarPainel();
     static bool homeEstavaPressionada = false;
     DWORD processoEmFoco = 0;
     GetWindowThreadProcessId(GetForegroundWindow(), &processoEmFoco);
@@ -948,7 +1092,7 @@ void desenhar(void*) {
             imagem = lerDimensoesDaImagem(logOverlay);
             janelaAnterior = janela;
         }
-        desenharPainel(lerControle(), primeiroQuadro, escalaDaImagem(janela, imagem));
+        desenharPainel(lerControle(), primeiroQuadro, escalaDaImagem(janela, imagem), carregando);
     }
 }
 

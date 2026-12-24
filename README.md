@@ -37,6 +37,7 @@ The green **Code** button only gives the source code, which does not install.
 
 - The menu defaults to **English (US)**. Select **English** or **Português** next to its flag, or press **LB / L1** for English and **RB / R1** for Brazilian Portuguese. Your choice is saved between sessions.
 - Click a **vehicle card** or **search result** to spawn it. Click its **star** to add or remove a favorite. A filled gold star marks a favorite.
+- A loading card shows the selected vehicle and the current stage. The menu closes automatically when the vehicle is ready, including custom builds. If spawning fails, the menu stays open and shows the error.
 - With a controller, use the directional pad or left stick to navigate. Move right to enter the vehicle list or card grid. Move left from the list or the first grid column to return to categories.
 - Press **A / Cross** on a selected vehicle to spawn it, **X / Square** to toggle its favorite status, or **B / Circle** to close the menu. **Home** and **Esc** also close it.
 - Toggle **Infinite fuel** with the checkbox or **Y / Triangle**. It starts off each session.
@@ -48,6 +49,7 @@ The green **Code** button only gives the source code, which does not install.
 - **Favorites** and **Recents** appear only when they have entries. Both lists are stored alongside the language preference in `vehicle-lists.txt` in the installed mod directory.
 - **Police** includes factory police variants. [Preset reference](https://kerosene.gg/research/vehicles/models-and-variants/)
 - **Special Vehicles** includes ten Standout variants. The mod queries the game for their presets and can apply identified liveries and parts separately. The status line reports when the game confirms only part of the appearance. [Vehicle configuration catalog](https://six.mics.dev/vehicle-mods) · [Customization API reference](https://raw.githubusercontent.com/letilav0/VISE/main/docs/re-deep/vehicle-paints-cosmetics-1.0.2.1.md)
+- **Batmobile / Batmóvel** starts with the Tsunami Zorrusso preset. Its upgrades include the Classic Muscle Setup, Atomic Advanced Off-Road Tires with tire armor, turbo, level 3 transmission, roll cage, matte black finish, dark windows, green headlight tint, and the Modern Tall Wing. The mod fits Classic Muscle rims separately from the stance kit. Wait for the build message before inspecting the vehicle. If a part cannot be verified, the menu warns you and `mod.log` lists the requested and active items. The game calculates the performance ratings.
 
 Vehicles spawn about 5.8 meters in front of your character. For boats and personal watercraft, face nearby water. Vehicles with tanks spawn with a full tank, and the mod removes supported trackers when you enter a vehicle it spawned.
 
